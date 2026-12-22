@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arsip Surat Hari Ibu — Hub</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Amplop surat & sneak peek saat hover/focus */
+        .letter-envelope {
+            position: relative;
+            border-radius: 1.15rem;
+            background: #E2EFEA;
+            border: 1px solid #CFE0DB;
+            box-shadow: 0 18px 40px rgba(30, 51, 46, 0.12);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+        }
+        .letter-envelope::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(148deg, rgba(193, 219, 213, 0.72) 50%, transparent 50.4%),
+                linear-gradient(-148deg, rgba(176, 209, 214, 0.76) 50%, transparent 50.4%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        .letter-envelope--umi {
+            background: #F4ECE0;
+            border-color: #DFD3C3;
+            box-shadow: 0 18px 40px rgba(43, 36, 31, 0.12);
+        }
+        .letter-envelope--umi::before {
+            background:
+                linear-gradient(148deg, rgba(226, 211, 193, 0.78) 50%, transparent 50.4%),
+                linear-gradient(-148deg, rgba(214, 195, 173, 0.82) 50%, transparent 50.4%);
+        }
+        .letter-envelope--bunda {
+            background: #E8ECF2;
+            border-color: #CFD7E3;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.12);
+        }
+        .letter-envelope--bunda::before {
+            background:
+                linear-gradient(148deg, rgba(208, 217, 231, 0.78) 50%, transparent 50.4%),
+                linear-gradient(-148deg, rgba(193, 205, 224, 0.82) 50%, transparent 50.4%);
+        }
+        .letter-envelope--draft {
+            background: rgba(255, 253, 249, 0.86);
+            border: 1px dashed rgba(31, 41, 37, 0.25);
+        }
+        .letter-envelope--draft::before {
+            display: none;
+        }
+        .letter-envelope:hover,
+        .letter-envelope:focus-within {
+            transform: translateY(-6px);
+            box-shadow: 0 24px 48px -16px rgba(31, 41, 37, 0.25);
+        }
+        .envelope-top-flap {
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            background: linear-gradient(180deg, #C7E0D7 0%, #E4F0EC 100%);
+            border-top: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 0 8px 18px rgba(30, 51, 46, 0.09);
+            transform-origin: top center;
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+            z-index: 2;
+        }
+        .letter-envelope--umi .envelope-top-flap {
+            background: linear-gradient(180deg, #E8DAC8 0%, #F7EFE3 100%);
+            border-top-color: rgba(255, 255, 255, 0.65);
+        }
+        .letter-envelope--bunda .envelope-top-flap {
+            background: linear-gradient(180deg, #CED7E6 0%, #EAEFF6 100%);
+            border-top-color: rgba(255, 255, 255, 0.65);
+        }
+        .letter-envelope--draft .envelope-top-flap {
+            background: linear-gradient(180deg, rgba(31, 41, 37, 0.14) 0%, rgba(255, 253, 249, 0.6) 100%);
+        }
+        .letter-envelope:hover .envelope-top-flap,
+        .letter-envelope:focus-within .envelope-top-flap {
+            transform: rotateX(180deg);
+        }
+        .envelope-seal-badge {
+            width: 58px;
+            height: 58px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #F1F7F5;
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            box-shadow: 0 10px 22px rgba(33, 94, 105, 0.28), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+            transition: transform 0.35s ease, opacity 0.35s ease;
+        }
+        .envelope-seal-badge--renata {
+            background: radial-gradient(circle at 30% 30%, #4BA0A8 0%, #2E7D8B 52%, #245A4A 100%);
+        }
+        .envelope-seal-badge--umi {
+            background: radial-gradient(circle at 30% 30%, #C27762 0%, #9E5A47 58%, #6F3C2E 100%);
+            box-shadow: 0 10px 22px rgba(123, 66, 50, 0.28), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+        }
+        .envelope-seal-badge--bunda {
+            background: radial-gradient(circle at 30% 30%, #D99B43 0%, #B07524 58%, #7C5016 100%);
+            box-shadow: 0 10px 22px rgba(176, 117, 36, 0.28), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+        }
+        .envelope-seal-badge--draft {
+            background: radial-gradient(circle at 30% 30%, #7B827E 0%, #4E5652 100%);
+            box-shadow: none;
+        }
+        .letter-envelope:hover .envelope-seal-badge {
+            transform: scale(1.06);
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#F5F2EB',
+                        ink: '#1F2925',
+                        pine: '#2B5E47',
+                        ocean: '#1E6470',
+                        clay: '#9E5A47',
+                    }
+                }
+            }
+        };
+    </script>
+</head>
+<body class="bg-cream text-ink font-sans antialiased min-h-screen flex flex-col selection:bg-pine/20">
+    <!-- Latar dekoratif lembut -->
+    <div class="fixed inset-0 -z-10 pointer-events-none overflow-hidden" aria-hidden="true">
+        <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-ocean/10 blur-3xl"></div>
+        <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-clay/10 blur-3xl"></div>
+        <div class="absolute -bottom-24 left-1/3 w-96 h-96 rounded-full bg-pine/10 blur-3xl"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="w-full max-w-5xl mx-auto px-5 pt-10 pb-6 sm:pt-14">
+        <div class="flex flex-col items-center text-center">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.22em] bg-white/80 border border-ink/10 text-pine mb-4">
+                22 Desember &bull; GitHub Pages Hub
+            </span>
+            <h1 class="font-serif text-4xl sm:text-6xl font-semibold tracking-tight text-ink leading-tight">
+                Arsip Surat <span class="italic text-clay">Hari Ibu</span>
+            </h1>
+            <p class="mt-3 max-w-xl text-sm sm:text-base text-ink/75 leading-relaxed">
+                Halaman utama untuk membuka surat digital yang sudah dipublikasikan. Pilih penerima di bawah ini untuk membaca.
+            </p>
+        </div>
+
+        <!-- Filter & Ringkasan -->
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-4 bg-white/75 backdrop-blur-md border border-ink/10 rounded-2xl p-3 sm:px-5">
+            <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter daftar surat">
+                <button type="button" data-filter="all" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-ink text-cream transition">
+                    Semua (<span id="count-all">3</span>)
+                </button>
+                <button type="button" data-filter="ready" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-ink/75 hover:bg-ink/5 transition">
+                    Siap Dibuka (<span id="count-ready">3</span>)
+                </button>
+                <button type="button" data-filter="draft" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-ink/75 hover:bg-ink/5 transition">
+                    Menyusul (<span id="count-draft">0</span>)
+                </button>
+            </div>
+            <p id="status-note" class="text-xs text-ink/65 px-2">
+                3 surat aktif &bull; 0 dalam antrean
+            </p>
+        </div>
+    </header>
+
+    <!-- Daftar Surat -->
+    <main class="w-full max-w-5xl mx-auto px-5 py-4 flex-1">
+        <section id="letters-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" aria-label="Daftar surat Hari Ibu">
+            <!-- Amplop 1: Ibunya Renata -->
+            <article data-status="ready" class="letter-envelope group p-5 pt-14 flex flex-col justify-between overflow-hidden">
+                <div class="envelope-top-flap absolute inset-x-0 top-0 h-14 pointer-events-none" aria-hidden="true"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-end gap-2 mb-3">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-pine bg-white/75 px-2.5 py-0.5 rounded-full">
+                            <span class="w-2 h-2 rounded-full bg-pine"></span>
+                            Selesai
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="envelope-seal-badge envelope-seal-badge--renata shrink-0" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.4 3 5.5 6.8 5.5c2 0 3.6 1.1 5.2 2.8 1.6-1.7 3.2-2.8 5.2-2.8 3.8 0 5.6 3.9 3.8 7-2.5 4.15-9 8.5-9 8.5z"/>
+                            </svg>
+                            <span class="font-serif italic text-[11px] leading-none">Dhani</span>
+                        </span>
+                        <div>
+                            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink leading-tight">
+                                Untuk <span class="italic text-ocean">Ibunya Renata</span>
+                            </h2>
+                            <p class="text-[11px] font-medium uppercase tracking-wider text-ink/60">
+                                Dari Dhani &bull; Amplop Tersegel
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative z-10 mt-5 pt-3 border-t border-ink/10 flex items-center justify-between gap-2">
+                    <a href="ibu.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-ocean text-white text-sm font-medium hover:bg-ocean/90 transition">
+                        <span>Buka Amplop</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+            </article>
+
+            <!-- Amplop 2: Umi -->
+            <article data-status="ready" class="letter-envelope letter-envelope--umi group p-5 pt-14 flex flex-col justify-between overflow-hidden">
+                <div class="envelope-top-flap absolute inset-x-0 top-0 h-14 pointer-events-none" aria-hidden="true"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-end gap-2 mb-3">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-pine bg-white/75 px-2.5 py-0.5 rounded-full">
+                            <span class="w-2 h-2 rounded-full bg-pine"></span>
+                            Selesai
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="envelope-seal-badge envelope-seal-badge--umi shrink-0" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.4 3 5.5 6.8 5.5c2 0 3.6 1.1 5.2 2.8 1.6-1.7 3.2-2.8 5.2-2.8 3.8 0 5.6 3.9 3.8 7-2.5 4.15-9 8.5-9 8.5z"/>
+                            </svg>
+                            <span class="font-serif italic text-[11px] leading-none">Umi</span>
+                        </span>
+                        <div>
+                            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink leading-tight">
+                                Untuk <span class="italic text-clay">Umi</span>
+                            </h2>
+                            <p class="text-[11px] font-medium uppercase tracking-wider text-ink/60">
+                                Dari Anakmu &bull; Amplop Tersegel
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative z-10 mt-5 pt-3 border-t border-ink/10 flex items-center justify-between gap-2">
+                    <a href="umi.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-clay text-white text-sm font-medium hover:bg-clay/90 transition">
+                        <span>Buka Amplop</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+            </article>
+
+            <!-- Amplop 3: Bunda -->
+            <article data-status="ready" class="letter-envelope letter-envelope--bunda group p-5 pt-14 flex flex-col justify-between overflow-hidden">
+                <div class="envelope-top-flap absolute inset-x-0 top-0 h-14 pointer-events-none" aria-hidden="true"></div>
+                <div class="relative z-10">
+                    <div class="flex items-center justify-end gap-2 mb-3">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-medium text-pine bg-white/75 px-2.5 py-0.5 rounded-full">
+                            <span class="w-2 h-2 rounded-full bg-pine"></span>
+                            Selesai
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="envelope-seal-badge envelope-seal-badge--bunda shrink-0" aria-hidden="true">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.4 3 5.5 6.8 5.5c2 0 3.6 1.1 5.2 2.8 1.6-1.7 3.2-2.8 5.2-2.8 3.8 0 5.6 3.9 3.8 7-2.5 4.15-9 8.5-9 8.5z"/>
+                            </svg>
+                            <span class="font-serif italic text-[11px] leading-none">Bunda</span>
+                        </span>
+                        <div>
+                            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-ink leading-tight">
+                                Untuk <span class="italic text-[#B07524]">Bunda</span>
+                            </h2>
+                            <p class="text-[11px] font-medium uppercase tracking-wider text-ink/60">
+                                Dari Ramdhani &bull; Bundanya Dinarella
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="relative z-10 mt-5 pt-3 border-t border-ink/10 flex items-center justify-between gap-2">
+                    <a href="bunda.html" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#B07524] text-white text-sm font-medium hover:bg-[#96621C] transition">
+                        <span>Buka Amplop</span>
+                        <span aria-hidden="true">&rarr;</span>
+                    </a>
+                </div>
+            </article>
+        </section>
+    </main>
+
+    <!-- Toast -->
+    <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none px-5 py-2.5 rounded-full bg-ink text-cream text-xs sm:text-sm shadow-lg transition-all duration-300 z-50"></div>
+
+    <script>
+        (function () {
+            const buttons = document.querySelectorAll('.filter-btn');
+            const cards = document.querySelectorAll('#letters-grid article');
+            const statusNote = document.getElementById('status-note');
+            const bundaBtn = document.getElementById('bunda-info-btn');
+            const toast = document.getElementById('toast');
+            let toastTimer = null;
+
+            function showToast(message) {
+                toast.textContent = message;
+                toast.classList.remove('opacity-0', 'translate-y-4');
+                toast.classList.add('opacity-100', 'translate-y-0');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-4');
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                }, 2600);
+            }
+
+            buttons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const filter = btn.dataset.filter;
+
+                    buttons.forEach((b) => {
+                        const active = b === btn;
+                        b.classList.toggle('bg-ink', active);
+                        b.classList.toggle('text-cream', active);
+                        b.classList.toggle('text-ink/75', !active);
+                    });
+
+                    let visibleCount = 0;
+                    cards.forEach((card) => {
+                        const match = filter === 'all' || card.dataset.status === filter;
+                        card.classList.toggle('hidden', !match);
+                        if (match) visibleCount++;
+                    });
+
+                    if (filter === 'all') {
+                        statusNote.textContent = '3 surat aktif • 0 dalam antrean';
+                    } else if (filter === 'ready') {
+                        statusNote.textContent = `Menampilkan ${visibleCount} surat siap dibuka`;
+                    } else {
+                        statusNote.textContent = `Menampilkan ${visibleCount} surat menyusul`;
+                    }
+                });
+            });
+
+            if (bundaBtn) {
+                bundaBtn.addEventListener('click', () => {
+                    showToast('Surat untuk Bunda (Bundanya Dinarella) belum dibuat.');
+                });
+            }
+        })();
+    </script>
+</body>
+</html>

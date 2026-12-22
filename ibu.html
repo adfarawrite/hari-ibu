@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selamat Hari Ibu — Untuk Ibunya Renata</title>
+    <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;1,600&display=swap" rel="stylesheet">
+    <style>
+        /* ========================================== */
+        /* 1. RESET & WARNA DASAR (TEMA LAUT & SENJA) */
+        /* ========================================== */
+        :root {
+            --sea-deep: #153D47;
+            --sea-mid: #215E69;
+            --paper: rgba(247, 243, 236, 0.88);
+            --ink: #1E332E;
+            --ink-soft: rgba(30, 51, 46, 0.78);
+            --sunset: #C97363;
+            --sunset-dark: #9D4E40;
+            --sand: #E6D8C5;
+            --foam: #EAF2F0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--sea-deep);
+            color: var(--foam);
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.85;
+            overflow-x: hidden;
+            overflow-y: auto;
+            min-height: 100vh;
+        }
+
+        body.is-locked {
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* ========================================== */
+        /* 2. CANVAS KELOPAK & PROGRES BACA           */
+        /* ========================================== */
+        #petal-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .doodle-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .doodle-bg svg,
+        #letter-sea-bg svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #letter-sea-bg {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        @keyframes waveDrift {
+            0%, 100% { transform: translateX(0px); }
+            50% { transform: translateX(-18px); }
+        }
+
+        .wave-drift {
+            animation: waveDrift 9s ease-in-out infinite;
+        }
+
+        @keyframes sunriseRise {
+            0%, 100% { transform: translateY(16px); opacity: 0.72; }
+            50% { transform: translateY(-10px); opacity: 0.96; }
+        }
+
+        .sunrise-sun {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: sunriseRise 8s ease-in-out infinite;
+        }
+
+        @keyframes sunsetGlowPulse {
+            0%, 100% { opacity: 0.65; transform: scale(0.98); }
+            50% { opacity: 0.92; transform: scale(1.03); }
+        }
+
+        .sunset-glow {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: sunsetGlowPulse 7.5s ease-in-out infinite;
+        }
+
+        #progress-track {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: rgba(234, 242, 240, 0.22);
+            z-index: 40;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        #progress-track.is-visible {
+            opacity: 1;
+        }
+
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #98CBD0, var(--sunset));
+            transition: width 0.12s ease-out;
+        }
+
+        /* ========================================== */
+        /* 3. LAYAR PEMBUKA AMPLOP                    */
+        /* ========================================== */
+        #envelope-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: linear-gradient(180deg, #275B6B 0%, #5B8E99 46%, #F3C49B 82%, #E89D7A 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #envelope-overlay.is-closing {
+            opacity: 0;
+            transform: translateY(-28px);
+            pointer-events: none;
+        }
+
+        .cover-inner {
+            position: relative;
+            z-index: 2;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cover-kicker {
+            font-size: 11px;
+            letter-spacing: 0.26em;
+            text-transform: uppercase;
+            color: #F8E7D8;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .cover-title {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-weight: 600;
+            font-size: clamp(2.1rem, 6vw, 2.85rem);
+            line-height: 1.15;
+            color: #FFFDF9;
+            text-shadow: 0 3px 14px rgba(16, 42, 49, 0.45);
+            margin-bottom: 34px;
+        }
+
+        .envelope-box {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            aspect-ratio: 1.52 / 1;
+            background: #E2EFEA;
+            border: 1px solid #CFE0DB;
+            border-radius: 12px;
+            box-shadow: 0 22px 48px rgba(12, 34, 40, 0.28);
+            margin-bottom: 34px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .envelope-box:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 26px 54px rgba(12, 34, 40, 0.34);
+        }
+
+        .envelope-box::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(148deg, rgba(193, 219, 213, 0.72) 50%, transparent 50.4%),
+                linear-gradient(-148deg, rgba(176, 209, 214, 0.76) 50%, transparent 50.4%);
+            pointer-events: none;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 62%;
+            background: linear-gradient(180deg, #C7E0D7 0%, #E4F0EC 100%);
+            clip-path: polygon(0 0, 50% 100%, 100% 0);
+            border-top: 1px solid rgba(255, 255, 255, 0.55);
+            box-shadow: 0 8px 18px rgba(12, 34, 40, 0.14);
+            transform-origin: top center;
+            transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 2;
+        }
+
+        .envelope-box.is-opening .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        .envelope-seal {
+            position: absolute;
+            top: 56%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 3;
+            width: 78px;
+            height: 78px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            background: radial-gradient(circle at 30% 30%, #4BA0A8 0%, #2E7D8B 52%, #245A4A 100%);
+            box-shadow: 0 10px 24px rgba(33, 94, 105, 0.36), inset 0 2px 4px rgba(255, 255, 255, 0.25);
+            color: #F1F7F5;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            cursor: pointer;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+        }
+
+        .envelope-seal:hover {
+            transform: translate(-50%, -50%) scale(1.06);
+        }
+
+        .envelope-seal span {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        .envelope-box.is-opening .envelope-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.75);
+        }
+
+        .open-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 32px;
+            border-radius: 999px;
+            border: none;
+            background-color: #FFFDF9;
+            color: var(--ink);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 10px 24px rgba(12, 34, 40, 0.24);
+            transition: background-color 0.25s ease, transform 0.25s ease, color 0.25s ease;
+        }
+
+        .open-btn:hover {
+            background-color: var(--sunset);
+            color: #FFFDF9;
+            transform: translateY(-1px);
+        }
+
+        .cover-hint {
+            margin-top: 16px;
+            font-size: 12px;
+            color: rgba(255, 253, 249, 0.82);
+        }
+
+        /* ========================================== */
+        /* 4. KONTEN UTAMA SURAT IBUNYA RENATA         */
+        /* ========================================== */
+        #letter-content {
+            position: relative;
+            z-index: 2;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 64px 20px 84px;
+            display: flex;
+            flex-direction: column;
+            gap: 32px;
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #letter-content.is-revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .letter-header {
+            text-align: center;
+            padding-bottom: 8px;
+        }
+
+        .letter-date {
+            font-size: 11px;
+            letter-spacing: 0.26em;
+            text-transform: uppercase;
+            color: #F7D9C4;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .letter-heading {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-weight: 600;
+            font-size: clamp(2.3rem, 6vw, 3.3rem);
+            line-height: 1.15;
+            color: #FFFDF9;
+            text-shadow: 0 3px 14px rgba(16, 42, 49, 0.4);
+            margin-bottom: 10px;
+        }
+
+        .letter-heading span {
+            font-style: italic;
+            color: #F7C7B5;
+        }
+
+        .letter-subtitle {
+            font-size: 14px;
+            color: rgba(255, 253, 249, 0.88);
+        }
+
+        .paper-card {
+            background-color: var(--paper);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(230, 216, 197, 0.9);
+            border-radius: 18px;
+            padding: clamp(28px, 5vw, 46px);
+            box-shadow: 0 16px 40px rgba(13, 35, 42, 0.22);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .paper-card.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .paper-card p {
+            font-size: clamp(15.5px, 2.2vw, 17px);
+            line-height: 1.95;
+            color: var(--ink);
+            font-weight: 400;
+        }
+
+        .highlight-ibu {
+            color: var(--sunset-dark);
+            font-weight: 600;
+            font-style: italic;
+        }
+
+        .letter-footer {
+            text-align: center;
+            background: linear-gradient(180deg, rgba(247, 243, 236, 0.92) 0%, rgba(236, 224, 208, 0.95) 100%);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(230, 216, 197, 0.92);
+            border-radius: 18px;
+            padding: clamp(32px, 5vw, 44px) 24px;
+            box-shadow: 0 16px 40px rgba(13, 35, 42, 0.22);
+            color: var(--ink);
+        }
+
+        .footer-note {
+            font-size: 11px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--sea-mid);
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .footer-signature {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-style: italic;
+            font-weight: 600;
+            font-size: clamp(2rem, 5vw, 2.5rem);
+            color: var(--ink);
+            margin-bottom: 24px;
+        }
+
+        .action-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .audio-row {
+            margin-top: 12px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .btn-primary,
+        .btn-secondary,
+        .btn-audio {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 999px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .btn-audio {
+            background-color: rgba(33, 94, 105, 0.14);
+            color: var(--sea-mid);
+            border: 1px solid rgba(33, 94, 105, 0.45);
+        }
+
+        .btn-audio:hover {
+            background-color: rgba(33, 94, 105, 0.24);
+            transform: translateY(-1px);
+        }
+
+        .btn-audio.is-playing {
+            background-color: var(--sea-mid);
+            color: #FFFDF9;
+            border-color: var(--sea-mid);
+        }
+
+        .btn-primary {
+            background-color: var(--sunset);
+            color: #FFFDF9;
+            border: 1px solid var(--sunset);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--sunset-dark);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--ink);
+            border: 1px solid rgba(30, 51, 46, 0.24);
+        }
+
+        .btn-secondary:hover {
+            background-color: rgba(255, 255, 255, 0.65);
+            transform: translateY(-1px);
+        }
+
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translate(-50%, 16px);
+            z-index: 60;
+            background-color: rgba(21, 61, 71, 0.95);
+            color: #FFFDF9;
+            padding: 11px 22px;
+            border-radius: 999px;
+            font-size: 13px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            max-width: calc(100vw - 32px);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        #toast.is-visible {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        @media (max-width: 520px) {
+            .btn-primary,
+            .btn-secondary,
+            .btn-audio {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="is-locked">
+
+    <canvas id="petal-canvas" aria-hidden="true"></canvas>
+
+    <!-- Background Doodle Gunung Sunset (di dalam surat) -->
+    <div id="letter-sea-bg" aria-hidden="true">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="sunsetMountainSky" x1="0%" y1="0%" x2="0%" y2="100%">
+                    <stop offset="0%" stop-color="#1E3548"/>
+                    <stop offset="38%" stop-color="#6B4C62"/>
+                    <stop offset="68%" stop-color="#D47A6A"/>
+                    <stop offset="100%" stop-color="#F3C39A"/>
+                </linearGradient>
+                <radialGradient id="sunsetMountainGlow" cx="50%" cy="62%" r="42%">
+                    <stop offset="0%" stop-color="#FFE4B5" stop-opacity="0.9"/>
+                    <stop offset="55%" stop-color="#F29B78" stop-opacity="0.35"/>
+                    <stop offset="100%" stop-color="#F29B78" stop-opacity="0"/>
+                </radialGradient>
+            </defs>
+            <rect width="1440" height="900" fill="url(#sunsetMountainSky)"/>
+            <!-- Cahaya matahari terbenam di balik gunung -->
+            <g class="sunset-glow">
+                <circle cx="720" cy="545" r="240" fill="url(#sunsetMountainGlow)"/>
+                <circle cx="720" cy="560" r="96" fill="#FFE2B8" opacity="0.82"/>
+            </g>
+            <!-- Lapisan gunung sunset -->
+            <path d="M0 640 L250 470 L490 610 L740 430 L1020 605 L1280 485 L1440 580 L1440 900 L0 900 Z" fill="#46384B" opacity="0.72"/>
+            <path d="M0 730 L210 585 L440 705 L700 545 L970 695 L1220 570 L1440 670 L1440 900 L0 900 Z" fill="#2A2D3E" opacity="0.88"/>
+            <path d="M0 820 Q360 760 720 805 T1440 780 L1440 900 L0 900 Z" fill="#182430"/>
+            <!-- Doodle burung camar kecil di langit senja -->
+            <g class="wave-drift" fill="none" stroke="#FFF3E4" stroke-width="2" stroke-linecap="round" opacity="0.62">
+                <path d="M330 315 q12 -14 24 0 q12 -14 24 0"/>
+                <path d="M405 348 q9 -11 18 0 q9 -11 18 0"/>
+                <path d="M1045 298 q11 -13 22 0 q11 -13 22 0"/>
+            </g>
+        </svg>
+    </div>
+
+    <div id="progress-track" aria-hidden="true">
+        <div id="progress-bar"></div>
+    </div>
+
+    <!-- Amplop Pembuka: Motion Laut Sunrise -->
+    <div id="envelope-overlay" role="dialog" aria-label="Amplop Surat Hari Ibu untuk Ibunya Renata">
+        <div class="doodle-bg" aria-hidden="true">
+            <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="sunriseOceanSky" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#225563"/>
+                        <stop offset="48%" stop-color="#5B959F"/>
+                        <stop offset="74%" stop-color="#F6C89F"/>
+                        <stop offset="100%" stop-color="#1E5A66"/>
+                    </linearGradient>
+                </defs>
+                <rect width="1440" height="900" fill="url(#sunriseOceanSky)"/>
+                <!-- Matahari pagi terbit perlahan -->
+                <g class="sunrise-sun">
+                    <circle cx="720" cy="610" r="165" fill="#FFE8C2" opacity="0.34"/>
+                    <circle cx="720" cy="610" r="96" fill="#FFF1D0" opacity="0.88"/>
+                </g>
+                <line x1="0" y1="640" x2="1440" y2="640" stroke="#FFF6E5" stroke-width="1.6" opacity="0.45"/>
+                <!-- Ombak laut sunrise bergerak -->
+                <g class="wave-drift" fill="none" stroke="#EAF6F4" stroke-linecap="round" opacity="0.52">
+                    <path d="M-40 695 Q 160 666 360 695 T 760 695 T 1160 695 T 1480 695" stroke-width="2.2"/>
+                    <path d="M-20 755 Q 180 726 380 755 T 780 755 T 1180 755 T 1460 755" stroke-width="2.4"/>
+                    <path d="M-40 818 Q 200 790 400 818 T 840 818 T 1260 818 T 1480 818" stroke-width="2.6"/>
+                </g>
+                <g class="wave-drift" fill="none" stroke="#FFFDF9" stroke-width="1.8" stroke-linecap="round" opacity="0.55">
+                    <path d="M260 280 q10 -12 20 0 q10 -12 20 0"/>
+                    <path d="M315 305 q8 -10 16 0 q8 -10 16 0"/>
+                </g>
+            </svg>
+        </div>
+
+        <div class="cover-inner">
+            <p class="cover-kicker">22 Desember &bull; Hari Ibu</p>
+            <h1 class="cover-title">Untuk Ibunya Renata</h1>
+
+            <div id="envelope-box" class="envelope-box" aria-label="Ketuk untuk membuka amplop">
+                <div class="envelope-flap"></div>
+                <button id="seal-btn" type="button" class="envelope-seal" aria-label="Buka Surat Ibunya Renata">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 21s-6.5-4.35-9-8.5C1.2 9.4 3 5.5 6.8 5.5c2 0 3.6 1.1 5.2 2.8 1.6-1.7 3.2-2.8 5.2-2.8 3.8 0 5.6 3.9 3.8 7-2.5 4.15-9 8.5-9 8.5z"/>
+                    </svg>
+                    <span>Dhani</span>
+                </button>
+            </div>
+
+            <button id="open-btn" type="button" class="open-btn">
+                <span>Buka Surat</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 5l7 7-7 7"/>
+                </svg>
+            </button>
+
+            <p class="cover-hint">Ketuk segel atau tombol untuk membaca</p>
+        </div>
+    </div>
+
+    <!-- Isi Surat Ibunya Renata -->
+    <main id="letter-content">
+        <header class="letter-header">
+            <p class="letter-date">22 Desember &bull; Hari Ibu</p>
+            <h1 class="letter-heading"><span>Selamat Hari Ibu</span>,<br>Ibundanya Renata</h1>
+            <p class="letter-subtitle">Salam hangat dari Dhani</p>
+        </header>
+
+        <article class="paper-card is-visible">
+            <p>Assalamualaikum Ibunya Renata, saya mungkin Ibu kenal dengan nama Dhani, di sini, saya mau ngucapin <strong class="highlight-ibu">Selamat Hari Ibu</strong>. Makasih ya bu sudah melahirkan, merawat, dan mendidik anak gadis sehebat anak Ibu, Renata Prasanti. Renata pernah cerita sedikit tentang keluarganya, memang saya ga tau nama ibu dari ceritanya, tapi satu hal yang kutau pasti, Ibu adalah seorang wanita yang hebat. Anak yang hebat lahir dari didikan yang hebat, dan keluarga kalian sangat hebat karena berhasil mendidik gadis bungsu sehebat Renata. Orang tua di keluarga seperti itu pasti sangatlah hebat, baik Ibu, maupun Bapak. Terimakasih ya.</p>
+        </article>
+
+        <article class="paper-card reveal-card">
+            <p>Bu, saya jatuh suka pada anak gadis Ibu. Tapi saya lebih dulu membuat anak ibu jatuh hati pada saya, karena itu saya ingin meminta maaf. Mungkin anak Ibu sering terlihat bahagia saat bersama saya, tapi banyak pula saat saya menyakitinya. Karena itu saya ingin meminta maaf lagi, maaf telah membuat anak ibu menangis berkali kali. Maaf juga karena telah menjadikan anak Ibu jatuh cinta pertama saya sehingga saya tidak tau apa yang harus dilakukan terhadap perasaan ini.</p>
+        </article>
+
+        <article class="paper-card reveal-card">
+            <p>Mungkin segini aja Bu yang bisa saya tuliskan. Sekali lagi, saya berterima kasih karena Ibu telah melahirkan Renata Prasanti ke dunia ini. Kemudian Ibu juga mendidiknya menjadi gadis yang sehebat ini di tengah kondisi yang tidak mudah. <strong class="highlight-ibu">Selamat Hari Ibu</strong> Ibundanya Renata. Semoga Ibu sehat selalu, sampai nanti bisa menyaksikan tumbuh kembangnya Renata sampai dia bisa bahagia sendiri. Saya akan selalu berusaha untuk mendoakan yang terbaik untuk semuanya. Untuk diri saya sendiri, dan keluaga Renata.</p>
+        </article>
+
+        <footer class="letter-footer">
+            <p class="footer-note">Dengan penuh hormat</p>
+            <p class="footer-signature">&mdash; Dhani</p>
+            <div class="action-row">
+                <button id="blessing-btn" type="button" class="btn-primary">Kirim Doa Untuk Ibu &amp; Renata</button>
+                <button id="replay-btn" type="button" class="btn-secondary">Ulangi dari Awal</button>
+            </div>
+            <div class="audio-row">
+                <button id="alt-audio-btn" type="button" class="btn-audio">Putar Radio Hari Ibu</button>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Ganti src berikut dengan path/URL file audio yang kamu sediakan -->
+    <audio id="audio-bg" src="Bunda.mp3" preload="auto" loop></audio>
+    <audio id="audio-alt" src="1671 fm. hari ibu.mp3" preload="auto"></audio>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        (function () {
+            const body = document.body;
+            const overlay = document.getElementById('envelope-overlay');
+            const letterContent = document.getElementById('letter-content');
+            const envelopeBox = document.getElementById('envelope-box');
+            const sealBtn = document.getElementById('seal-btn');
+            const openBtn = document.getElementById('open-btn');
+            const progressTrack = document.getElementById('progress-track');
+            const progressBar = document.getElementById('progress-bar');
+            const blessingBtn = document.getElementById('blessing-btn');
+            const replayBtn = document.getElementById('replay-btn');
+            const altAudioBtn = document.getElementById('alt-audio-btn');
+            const audioBg = document.getElementById('audio-bg');
+            const audioAlt = document.getElementById('audio-alt');
+            const toast = document.getElementById('toast');
+            const revealCards = document.querySelectorAll('.reveal-card');
+
+            let isOpened = false;
+            let toastTimer = null;
+
+            function stopAudio(el) {
+                if (!el) return;
+                el.pause();
+                el.currentTime = 0;
+            }
+
+            function safePlay(el, fallbackMsg) {
+                if (!el) return;
+                const playPromise = el.play();
+                if (playPromise && typeof playPromise.catch === 'function') {
+                    playPromise.catch(() => {
+                        if (fallbackMsg) showToast(fallbackMsg);
+                    });
+                }
+            }
+
+            function showToast(msg) {
+                if (!toast) return;
+                toast.textContent = msg;
+                toast.classList.add('is-visible');
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 3000);
+            }
+
+            function openLetter() {
+                if (isOpened) return;
+                isOpened = true;
+                envelopeBox.classList.add('is-opening');
+                spawnPetalBurst(24);
+
+                // Putar audio utama saat amplop dibuka
+                stopAudio(audioAlt);
+                if (altAudioBtn) {
+                    altAudioBtn.classList.remove('is-playing');
+                    altAudioBtn.textContent = 'Putar Radio Hari Ibu';
+                }
+                safePlay(audioBg, 'File Bunda.mp3 belum ditemukan atau diblokir browser.');
+
+                setTimeout(() => {
+                    overlay.classList.add('is-closing');
+                }, 420);
+
+                setTimeout(() => {
+                    overlay.style.display = 'none';
+                    overlay.style.pointerEvents = 'none';
+                    body.classList.remove('is-locked');
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                    letterContent.classList.add('is-revealed');
+                    if (progressTrack) progressTrack.classList.add('is-visible');
+                    updateProgress();
+                    checkVisibleCards();
+                }, 1050);
+            }
+
+            function resetToEnvelope() {
+                isOpened = false;
+                stopAudio(audioBg);
+                stopAudio(audioAlt);
+                if (altAudioBtn) {
+                    altAudioBtn.classList.remove('is-playing');
+                    altAudioBtn.textContent = 'Putar Radio Hari Ibu';
+                }
+                letterContent.classList.remove('is-revealed');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+
+                setTimeout(() => {
+                    overlay.style.display = 'flex';
+                    overlay.style.pointerEvents = 'auto';
+                    void overlay.offsetWidth;
+                    overlay.classList.remove('is-closing');
+                    envelopeBox.classList.remove('is-opening');
+                    if (progressTrack) progressTrack.classList.remove('is-visible');
+                    body.classList.add('is-locked');
+                    revealCards.forEach((card) => card.classList.remove('is-visible'));
+                }, 250);
+            }
+
+            envelopeBox.addEventListener('click', openLetter);
+            sealBtn.addEventListener('click', (e) => { e.stopPropagation(); openLetter(); });
+            openBtn.addEventListener('click', openLetter);
+            replayBtn.addEventListener('click', resetToEnvelope);
+
+            const blessings = [
+                'Semoga Ibu dan keluarga Renata selalu sehat dan berbahagia.',
+                'Terima kasih sudah membesarkan Renata yang hebat.',
+                'Doa terbaik untuk Ibu dan Renata Prasanti.'
+            ];
+            let idx = 0;
+            blessingBtn.addEventListener('click', () => {
+                spawnPetalBurst(32);
+                showToast(blessings[idx % blessings.length]);
+                idx++;
+            });
+
+            if (altAudioBtn) {
+                altAudioBtn.addEventListener('click', () => {
+                    if (!audioAlt) return;
+                    if (!audioAlt.paused) {
+                        audioAlt.pause();
+                        altAudioBtn.classList.remove('is-playing');
+                        altAudioBtn.textContent = 'Putar Radio Hari Ibu';
+                        showToast('Radio Hari Ibu dijeda.');
+                        return;
+                    }
+                    // Hentikan audio sebelumnya lalu putar Radio Hari Ibu
+                    stopAudio(audioBg);
+                    safePlay(audioAlt, 'File 1671 fm. hari ibu.mp3 belum ditemukan atau diblokir browser.');
+                    altAudioBtn.classList.add('is-playing');
+                    altAudioBtn.textContent = 'Hentikan Radio Hari Ibu';
+                    showToast('Memutar Radio Hari Ibu...');
+                });
+            }
+
+            if (audioAlt) {
+                audioAlt.addEventListener('ended', () => {
+                    if (altAudioBtn) {
+                        altAudioBtn.classList.remove('is-playing');
+                        altAudioBtn.textContent = 'Putar Radio Hari Ibu';
+                    }
+                });
+            }
+
+            function updateProgress() {
+                if (!progressBar) return;
+                const scrollTop = window.scrollY || document.documentElement.scrollTop;
+                const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+                const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+                progressBar.style.width = pct + '%';
+            }
+
+            function checkVisibleCards() {
+                const triggerBottom = window.innerHeight * 0.92;
+                revealCards.forEach((card) => {
+                    if (card.getBoundingClientRect().top < triggerBottom) {
+                        card.classList.add('is-visible');
+                    }
+                });
+            }
+
+            if ('IntersectionObserver' in window) {
+                const obs = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12 });
+                revealCards.forEach((card) => obs.observe(card));
+            }
+
+            window.addEventListener('scroll', () => { updateProgress(); checkVisibleCards(); }, { passive: true });
+            window.addEventListener('resize', () => { updateProgress(); checkVisibleCards(); }, { passive: true });
+
+            // Canvas Kelopak
+            const canvas = document.getElementById('petal-canvas');
+            const ctx = canvas ? canvas.getContext('2d') : null;
+            let w = window.innerWidth;
+            let h = window.innerHeight;
+            let petals = [];
+            const colors = [
+                'rgba(234, 242, 240, 0.35)',
+                'rgba(247, 199, 181, 0.42)',
+                'rgba(152, 203, 208, 0.36)'
+            ];
+
+            function resizeCanvas() {
+                if (!canvas) return;
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            function createPetal(isBurst) {
+                return {
+                    x: isBurst ? (w * 0.2 + Math.random() * w * 0.6) : Math.random() * w,
+                    y: isBurst ? (h * 0.72 + Math.random() * 50) : (-20 - Math.random() * h * 0.25),
+                    size: isBurst ? (6 + Math.random() * 6) : (5 + Math.random() * 4.5),
+                    vx: isBurst ? ((Math.random() - 0.5) * 3.8) : ((Math.random() - 0.5) * 0.45),
+                    vy: isBurst ? (-3.2 - Math.random() * 3.2) : (0.45 + Math.random() * 0.55),
+                    gravity: isBurst ? 0.06 : 0,
+                    angle: Math.random() * Math.PI * 2,
+                    spin: (Math.random() - 0.5) * 0.03,
+                    sway: Math.random() * Math.PI * 2,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    isBurst,
+                    life: 1
+                };
+            }
+
+            const count = w < 640 ? 12 : 18;
+            for (let i = 0; i < count; i++) {
+                const p = createPetal(false);
+                p.y = Math.random() * h;
+                petals.push(p);
+            }
+
+            function spawnPetalBurst(n) {
+                for (let i = 0; i < n; i++) petals.push(createPetal(true));
+            }
+
+            function drawPetal(p) {
+                if (!ctx) return;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.angle);
+                ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.moveTo(0, -p.size);
+                ctx.bezierCurveTo(p.size * 0.9, -p.size * 0.5, p.size * 0.85, p.size * 0.7, 0, p.size);
+                ctx.bezierCurveTo(-p.size * 0.85, p.size * 0.7, -p.size * 0.9, -p.size * 0.5, 0, -p.size);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function animate() {
+                if (!ctx) return;
+                ctx.clearRect(0, 0, w, h);
+                for (let i = petals.length - 1; i >= 0; i--) {
+                    const p = petals[i];
+                    p.sway += 0.015;
+                    p.angle += p.spin;
+                    if (p.isBurst) {
+                        p.vy += p.gravity;
+                        p.x += p.vx + Math.sin(p.sway) * 0.35;
+                        p.y += p.vy;
+                        if (p.vy > 0) p.life -= 0.008;
+                        if (p.life <= 0 || p.y > h + 30) { petals.splice(i, 1); continue; }
+                    } else {
+                        p.x += p.vx + Math.sin(p.sway) * 0.35;
+                        p.y += p.vy;
+                        if (p.y > h + 20) { p.y = -20; p.x = Math.random() * w; }
+                    }
+                    drawPetal(p);
+                }
+                requestAnimationFrame(animate);
+            }
+
+            if (document.readyState === 'complete') {
+                animate();
+            } else {
+                window.addEventListener('load', animate, { once: true });
+            }
+        })();
+    </script>
+</body>
+</html>
